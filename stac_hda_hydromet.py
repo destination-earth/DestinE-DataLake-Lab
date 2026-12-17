@@ -243,7 +243,7 @@ def create_config_json(eumet_id, metadata_dir):
 
 if __name__ == "__main__":
 
-    pystac.version.set_stac_version("1.0.0")
+    pystac.version.set_stac_version("1.1.0")
 
     # Get extended attributes from file
     with open("catalog_config.yaml", "r") as file:
