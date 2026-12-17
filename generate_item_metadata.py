@@ -1,14 +1,15 @@
+import json
 import logging
 import os
-import json
-import pystac
 from datetime import datetime
 from pathlib import Path
-from shapely.geometry import box, mapping
-from typing import List, Dict, Any, Optional
+from typing import Any, Optional
 
+import pystac
+from shapely.geometry import box, mapping
 
 from config import (
+    ADDITIONAL_PROPERTY_KEYS,
     APP_LOGGER_NAME,
     IS_OVERWRITE_S3,
     IS_UPLOAD_S3,
@@ -19,31 +20,31 @@ from config import (
     ITEM_FOLDER_LEVEL_MM,
     ITEM_FOLDER_LEVEL_NONE,
     ITEM_FOLDER_LEVEL_YYYY,
-    ADDITIONAL_PROPERTY_KEYS,
     S3_ENDPOINT_URL,
     S3_USER_GENERATED_BUCKET_PREFIX,
     STAC_VERSION,
 )
-
-import usergenerated.logging_config  # import must come before other modules in this project so that logging setup correctly
+import usergenerated.logging_config  # noqa: F401, I001  # sets up logging on import; must stay before the other project imports
 from usergenerated import datetools
 from usergenerated.config import confighelper
+from usergenerated.env_utils import validate_aws_credentials
 from usergenerated.item import itemhelper
 from usergenerated.s3tools import S3Tools
-from usergenerated.env_utils import validate_aws_credentials
 
 
 class ItemGenerator:
 
-    def __init__(self, collection_id: str, overide_bucket_name: Optional[str] = None) -> None:
+    def __init__(
+        self, collection_id: str, overide_bucket_name: Optional[str] = None
+    ) -> None:
         """
         Class to generate STAC Item metadata for a given collection.
 
-        The class is initialized with the collection ID that you have been provided with 
+        The class is initialized with the collection ID that you have been provided with
         (Case-sensitive, use UpperCase) e.g. 'EO.XXX.YYY.ZZZ-ZZZ'
 
         An optional overide_bucket_name can be provided to upload the generated metadata to S3 (Case-sensitive)
-        If not provided, the bucket_name is assumed to be 'usergenerated-proposal-[collection_id]' 
+        If not provided, the bucket_name is assumed to be 'usergenerated-proposal-[collection_id]'
         e.g. 'usergenerated-proposal-EO.XXX.YYY.ZZZ-ZZZ'
 
         Args:
@@ -86,22 +87,20 @@ class ItemGenerator:
             self.aws_access_key_id, self.aws_secret_access_key, self.is_overwrite_s3
         )
 
-    def _get_item_folders_by_level(
-        self, folder_level: str
-    ) -> List[Path]:
+    def _get_item_folders_by_level(self, folder_level: str) -> list[Path]:
         """
         Retrieve item folder paths based on the specified folder level configuration.
-        
+
         Args:
             folder_level: The folder level configuration (YYYY, MM, DD, or NONE)
-            
+
         Returns:
             List of Path objects pointing to item folders
-            
+
         Raises:
             ValueError: If an unexpected folder level configuration is provided
         """
-        item_folder_paths: List[Path] = []
+        item_folder_paths: list[Path] = []
 
         if folder_level == ITEM_FOLDER_LEVEL_DD:
             # Navigate: data/YYYY/MM/DD/items
@@ -146,7 +145,6 @@ class ItemGenerator:
                 f"{ITEM_FOLDER_LEVEL_DD}, or {ITEM_FOLDER_LEVEL_NONE}"
             )
 
-
         return item_folder_paths
 
     def run(self) -> None:
@@ -165,6 +163,18 @@ class ItemGenerator:
         ###### load the collection config #####
         collection_config = confighelper.load_config(self.collection_config_path)
         logger.debug(f"collection_config:{collection_config}")
+
+        ###### Determine Item Folder Naming Convention Type (can be overiden in collection config) ######
+        self.item_folder_naming_convention_type: str = (
+            confighelper.get_item_folder_naming_convention_type(collection_config)
+        )
+        ###### Determine additional property keys from collection config (if any) ######
+        self.additional_property_keys: list[str] = (
+            confighelper.get_config_value(
+                [collection_config], ADDITIONAL_PROPERTY_KEYS, True
+            )
+            or []
+        )
 
         # ITEM Folders are expected by default to be in a folder representing a day DD
         if ITEM_FOLDER_LEVEL not in collection_config:
@@ -193,9 +203,13 @@ class ItemGenerator:
         confighelper.sort_item_assets_in_folder(self.items_root)
 
         if IS_UPLOAD_S3:
+            # This is an optional step to upload the generated metadata to S3 compatible object storage
+            # You may want to do this as a separate step in your workflow e.g. with s3cmd etc.
 
             # Default expected bucket name (Case-sensitive) is usergenerated-proposal-[lower case collection_id]
-            bucket_name = f"{S3_USER_GENERATED_BUCKET_PREFIX}-{self.collection_id.lower()}"
+            bucket_name = (
+                f"{S3_USER_GENERATED_BUCKET_PREFIX}-{self.collection_id.lower()}"
+            )
 
             # An optional overide_bucket_name can be provided to upload the generated metadata to S3 (Case-sensitive)
             # Only needed if the bucket_name you have been provided with does not follow the naming convention
@@ -212,12 +226,12 @@ class ItemGenerator:
     def get_item(
         self,
         item_id: str,
-        geometry: Optional[Dict[str, Any]],
-        bbox: Optional[List[float]],
+        geometry: Optional[dict[str, Any]],
+        bbox: Optional[list[float]],
         item_datetime: datetime,
-        item_properties: Dict[str, Any],
+        item_properties: dict[str, Any],
         item_folder_path: Path,
-        config_list: List[Dict[str, Any]],
+        config_list: list[dict[str, Any]],
         collection: pystac.Collection,
     ) -> None:
         """
@@ -461,99 +475,101 @@ class ItemGenerator:
         Returns:
         pystac.Item: The created STAC item.
         """
+        try:
 
+            ###################################################################
+            ###### Initialise item_config (obligatory) and config_list    #####
+            ###################################################################
+            #
+            # Load item-specific configuration from a file in the item folder
 
-        ###################################################################
-        ###### Initialise item_config (obligatory) and config_list    #####
-        ###################################################################
-        #
-        # Load item-specific configuration from a file in the item folder
+            # Item_Config is mandatory by default
+            is_item_config_optional = False
+            if ITEM_CONFIG_OPTIONAL in collection_config:
+                is_item_config_optional = collection_config[ITEM_CONFIG_OPTIONAL]
+                print(f"{ITEM_CONFIG_OPTIONAL}:{is_item_config_optional}")
 
-        # Item_Config is mandatory by default
-        is_item_config_optional = False
-        if ITEM_CONFIG_OPTIONAL in collection_config:
-            is_item_config_optional = collection_config[ITEM_CONFIG_OPTIONAL]
-            print(f"{ITEM_CONFIG_OPTIONAL}:{is_item_config_optional}")
-
-        item_config = confighelper.load_config(
-            item_folder_path / ITEM_CONFIG_FILE_NAME, is_item_config_optional
-        )
-        logger.debug(item_config)
-
-        # Combine item and collection configuration, with item-specific values overriding collection values
-        config_list = [item_config, collection_config]
-
-        ###################################################################
-        ###### Initialize item_id and collection_id from folder names #####
-        ###################################################################
-
-        logger.info(f"item_folder_path:{item_folder_path}")
-
-        # Extract item ID and date components from the folder path
-        item_id = item_folder_path.name
-        item_folder_path_parts = str(item_folder_path).split(os.path.sep)
-        collection_id = item_folder_path_parts[0]
-
-        ###################################################################
-        ###### Initialise datetime_from_folder_path                   #####
-        ###################################################################
-
-        datetime_from_folder_path = itemhelper.get_datetime_from_folder_path(
-            item_folder_path_parts, collection_config, item_id, collection_id
-        )
-
-        ###################################################################
-        ###### item_datetime item_properties                          #####
-        ###################################################################
-
-        # Get datetime object and date related properties from the item ID
-        (item_datetime, item_properties) = itemhelper.get_item_properties(
-            item_id,
-            collection_id,
-            confighelper.get_config_value(
-                config_list, ADDITIONAL_PROPERTY_KEYS, True
+            item_config = confighelper.load_config(
+                item_folder_path / ITEM_CONFIG_FILE_NAME, is_item_config_optional
             )
-            or [],
-        )
+            logger.debug(item_config)
 
-        # Update item_properties with additional properties if they exist
-        item_properties.update(
-            confighelper.get_config_value(config_list, "properties", True) or {}
-        )
+            # Combine item and collection configuration, with item-specific values overriding collection values
+            config_list = [item_config, collection_config]
 
-        # Ensure the folder date matches the item ID date : Sanity Check
-        datetools.is_same_day(datetime_from_folder_path, item_datetime)
+            ###################################################################
+            ###### Initialize item_id and collection_id from folder names #####
+            ###################################################################
 
-        ###################################################################
-        ###### Initialise bbox                                        #####
-        ###################################################################
+            logger.info(f"item_folder_path:{item_folder_path}")
 
-        # Retrieve bounding box from the configuration : Normally Item Specific i.e. in item_config.json
-        bbox = confighelper.get_config_value(config_list, "bbox", True)
+            # Extract item ID and date components from the folder path
+            item_id = item_folder_path.name
+            item_folder_path_parts = str(item_folder_path).split(os.path.sep)
+            collection_id = item_folder_path_parts[0]
 
-        # Create a polygon from the bounding box and convert to GeoJSON
-        if bbox:
-            polygon = box(*bbox)
-            geometry = mapping(polygon)
-        else:
-            geometry = None
+            ###################################################################
+            ###### Initialise datetime_from_folder_path                   #####
+            ###################################################################
 
-        ###################################################################
-        ###### common get_item process : normal and Simplified process  #####
-        ###################################################################
+            datetime_from_folder_path = itemhelper.get_datetime_from_folder_path(
+                item_folder_path_parts, collection_config, item_id, collection_id
+            )
 
-        item = self.get_item(
-            item_id,
-            geometry,
-            bbox,
-            item_datetime,
-            item_properties,
-            item_folder_path,
-            config_list,
-            collection,
-        )
+            ###################################################################
+            ###### item_datetime item_properties                          #####
+            ###################################################################
 
-        return item
+            # Get datetime object and date related properties from the item ID
+            (item_datetime, item_properties) = itemhelper.get_item_properties(
+                item_id,
+                collection_id,
+                self.additional_property_keys,
+                self.item_folder_naming_convention_type,
+            )
+
+            # Update item_properties with additional properties if they exist
+            item_properties.update(
+                confighelper.get_config_value(config_list, "properties", True) or {}
+            )
+
+            # Ensure the folder date matches the item ID date : Sanity Check
+            datetools.is_same_day(datetime_from_folder_path, item_datetime)
+
+            ###################################################################
+            ###### Initialise bbox                                        #####
+            ###################################################################
+
+            # Retrieve bounding box from the configuration : Normally Item Specific i.e. in item_config.json
+            bbox = confighelper.get_config_value(config_list, "bbox", True)
+
+            # Create a polygon from the bounding box and convert to GeoJSON
+            if bbox:
+                polygon = box(*bbox)
+                geometry = mapping(polygon)
+            else:
+                geometry = None
+
+            ###################################################################
+            ###### common get_item process : normal and Simplified process  #####
+            ###################################################################
+
+            item = self.get_item(
+                item_id,
+                geometry,
+                bbox,
+                item_datetime,
+                item_properties,
+                item_folder_path,
+                config_list,
+                collection,
+            )
+
+            return item
+
+        except Exception as e:
+            logger.error(f"Error creating item: {e}")
+            return None
 
 
 #################### START ####################
@@ -564,7 +580,7 @@ if __name__ == "__main__":
     logger = logging.getLogger(APP_LOGGER_NAME)
 
     # The collection_id expects a folder with this id containing data and metadata
-    collection_id = "EO.DWD.STAT.HYDROMET_EXTREMES"
+    collection_id = "EO.XXX.YYY.ZZZ"
 
     # Initialise ItemGenerator to create Item (Feature) metadata associated with the Collection and Data
     # Note: a second argument can be provided to overide the bucket name (only necessary if it does not follow the case-sensitive naming convention) 'usergenerated-proposal-[collection_id]'

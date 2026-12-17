@@ -13,7 +13,7 @@ APP_LOGGER_FILE_BACKUP_COUNT: int = 5
 APP_LOGGER_LEVEL: int = logging.INFO
 
 # HDA uses stac version 1.0.0 for the moment.
-STAC_VERSION: str = "1.0.0"
+STAC_VERSION: str = "1.1.0"
 
 ITEM_CONFIG_FILE_NAME: str = "item_config.json"
 # optional field that determines if the item_config.json file is optional or not in ITEM folders: values true or false
