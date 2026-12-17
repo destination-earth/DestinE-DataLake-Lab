@@ -10,10 +10,58 @@ id: "EO.DWD.STAT.HYDROMET_EXTREMES"
 
 title: "HydroMet: Catalogue of extreme precipitation events"
 
+# Fallback values for item properties. Values found in the data files take
+# precedence: model, experiment, activity and generation are read from the
+# csv header (or NetCDF global attributes), the resolution from the NetCDF
+# grid. These are only used when a file does not provide them.
 generation: 2
 
 realization: 1
 
+# Only used for items without a NetCDF file to read the resolution from.
 resolution: 5km
+
+# Item folder suffix __model__experiment__... (in this order); also written
+# to collection_config.json for generate_item_metadata.py.
+additional_property_keys: ["model", "experiment", "generation", "realization", "activity", "resolution"]
+
+license: "CC-BY-4.0"
+
+keywords: ["NetCDF", "Climate", "Precipitation", "Extreme events"]
+
+stac_extensions:
+  - "https://stac-extensions.github.io/scientific/v1.0.0/schema.json"
+  - "https://stac-extensions.github.io/timestamps/v1.1.0/schema.json"
+  - "https://stac-extensions.github.io/datacube/v2.2.0/schema.json"
+
+providers:
+  - name: "Deutscher Wetterdienst (DWD)"
+    roles: ["producer"]
+    url: "https://www.dwd.de/"
+  - name: "European Centre for Medium-Range Weather Forecasts (ECMWF)"
+    roles: ["licensor"]
+    url: "https://www.ecmwf.int/"
+  - name: "Destination Earth Data Lake (DEDL)"
+    roles: ["host"]
+    url: "https://data.destination-earth.eu/"
+
+publications:
+  - doi: "10.1127/metz/2021/1088"
+    citation: "Lengfeld, K., Walawender, E., Winterrath, T., & Becker, A. (2021). CatRaRE: A Catalogue of radar-based heavy rainfall events in Germany derived from 20 years of data. Meteorologische Zeitschrift, 30(6), 469–487. https://doi.org/10.1127/metz/2021/1088"
+  - doi: "10.5194/hess-27-1109-2023"
+    citation: "Shehu, B., Willems, W., Stockel, H., Thiele, L.-B., & Haberlandt, U. (2023). Regionalisation of rainfall depth–duration–frequency curves with different data types in Germany. Hydrology and Earth System Sciences, 27(5), 1109–1132. https://doi.org/10.5194/hess-27-1109-2023"
+
+links:
+  - rel: "related"
+    href: "https://destination-earth.eu/use-cases/simulating-the-future-of-extreme-events/"
+    type: "text/html"
+    title: "Simulating the Future of Extreme Events"
+
+assets:
+  thumbnail:
+    href: "https://destination-earth.eu/wp-content/uploads/2023/10/hydromet_fig1-1771x547-1.png"
+    type: "image/png"
+    roles: ["thumbnail"]
+    title: "overview"
 
 short_description: "The HydroMet application provides statistics and an event catalogue of extreme rainfall from the Climate Adaptation Digital Twin."

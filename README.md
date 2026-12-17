@@ -284,10 +284,18 @@ This is an example of a generated Item from this project. This is a possible sta
 
 ```
 # Usage HydroMet
-Put documentation in the folder `appdata` and data output in the folder `appdata/[ICON/IFS-FESOM/IFS-NEMO]`. Then execute:
+Put documentation (e.g. `hydromet_output.pdf`) in the folder `appdata` and the data output (`.nc` and `.csv`) in sub folders, e.g. `appdata/[ICON/IFS-FESOM/IFS-NEMO]`. Then execute:
 
 ```
 python stac_hda_hydromet.py
 python generate_item_metadata.py
 ```
+
+`stac_hda_hydromet.py` takes the item metadata from the files themselves:
+
+- **csv header**: `Model/Source`, `Experiment`, `Activity`, `Generation` and the period (`Description: ... from 2015_01_03_T05_00 to 2049_12_30_T01_00`). Other header entries (e.g. `HydroMet`, `Dataset`, `Levtype`) become item properties.
+- **NetCDF**: the resolution (a `resolution` global attribute, otherwise the grid spacing: 0.05° → `5km`, 0.1° → `10km`). Global attributes with the same names as the csv header are used as well.
+- **catalog_config.yaml**: collection metadata (title, description, providers, keywords, ...) and fallbacks for values a file does not provide (e.g. `realization`).
+
+Files of the same model folder with the same model, experiment, activity, generation, realization and period (in whole years) go into the same item folder. Options: `--input`, `--config`, `--parameters`, `--output` and `--dry-run` (only list the items); see `python stac_hda_hydromet.py --help`.
 Afterwards upload via `s3cmd`.
