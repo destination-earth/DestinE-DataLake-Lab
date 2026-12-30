@@ -48,136 +48,30 @@ To run these notebooks you will need:
  
 - Python 3.10 or newer
 - A configured DEFAIR environment, either:
-    - [Locally](#DEFAIR_environment_prepared_locally)
+    - [Locally](https://destine-data-lake-docs.data.destination-earth.eu/en/latest/working_with_ai_in_the_data_lake/ai_ready_data_preparation/installation/installation.html)
     - On [Insula](https://code.insula.destine.eu)
     - On the [DEDL STACK JupyterLab](https://jupyter.central.data.destination-earth.eu) platform
 
 ## DEFAIR environment prepared locally
 
-[Install DEFAIR locally](https://destine-data-lake-docs.data.destination-earth.eu/en/latest/working_with_ai_in_the_data_lake/defair/installation/installation.html)
+[Install DEFAIR locally](https://destine-data-lake-docs.data.destination-earth.eu/en/latest/working_with_ai_in_the_data_lake/ai_ready_data_preparation/installation/installation.html)
 
 ## Running the notebooks on Insula
 
-Insula provides a pre-configured Jupyter kernel named **Python (datalake-lab)** that can be used to run the notebooks in this repository.
+A subset of the notebooks in this notebooks is available to Insula users through the Insula Code environment:
 
-When opening a notebook, simply select **Python (datalake-lab)** from the available kernels.
+https://code.insula.destine.eu/hub/
 
+When opening a notebook, simply select **DataLake-lab (venv)** from the available kernels.
  
-For most users, **no additional installation is required**. Simply open the notebook and select the **Python (datalake-lab)** kernel from the JupyterLab kernel list.
-
-## ⚠️ Important
-
-The predefined kernels will be available soon in DEDL STACK and Insula. 
-Only follow the setup instructions below if the **Python (datalake-lab)** kernel is not yet available.
-
-If the **Python (datalake-lab)** kernel is not available, you can create your own dedicated environment and register a custom kernel named **my-datalake-lab** by following the instructions below.
-
-### 1. Create a dedicated environment
-
-Open a terminal window (File-> New-> Terminal) and run the following command to create a new environment:
-
-```bash
-python -m venv /home/jovyan/datalake_venv
-```
-
-### 2. Activate the environment
-
-```bash
-source /home/jovyan/datalake_venv/bin/activate
-```
-
-### 3. Install the required dependencies
-
-Install required dependencies for these example Notebooks:
-     
-```bash
-
-python -m pip install -r /home/jovyan/datalake-lab-insula/requirements-insula.txt 
-```
-
-### 4. Install defair kernel
-
-```bash
-     python -m ipykernel install --user --name datalake_venv --display-name "my-datalake-lab"
-```
-
-### 5. Run DEFAIR notebooks
-
-When opening a DEFAIR notebook, select the **"my-datalake-lab"** kernel from the JupyterLab kernel list.
-
-### 6. Verification
-
-To verify the installation open a new notebook selecting the **Python (defair)** kernel and run:
-
-```python
-import defair 
-print(defair.__version__)"
-```
-
-If the command executes successfully and prints the installed version, DEFAIR is ready to use.
-
-# Runnning these notebooks in DEDL STACK JupyterLab
-
-DEDL STACK JupyterLab has an already prepared kernel to run the provided DestinE-DataLake-Lab examples that is called **DEFAIR**
-When opening a DEFAIR notebook, select the **DEFAIR** kernel from the JupyterLab kernel list.
+Insula provides a pre-configured kernel named **DataLake-lab (venv)**.
  
-For most users, **no additional installation is required**. Simply open the notebook and select the **DEFAIR** kernel from the JupyterLab kernel list.
-## ⚠️ Important
+For most users, **no additional installation is required**. Simply open the notebook and select the **DataLake-lab (venv)** kernel from the JupyterLab kernel list.
 
-The predefined kernels will be available soon in DEDL STACK and Insula. 
-Only follow the setup instructions below if the **DEFAIR** kernel is not yet available.
 
-If the **DEFAIR** kernel is not available, you can create your own dedicated environment and register a custom kernel named **my-defair** by following the instructions below.
+## Runnning these notebooks in DEDL STACK JupyterLab
 
-### 1. Create a dedicated environment
-
-Open a terminal window (File-> New-> Terminal) and run the following command to create a new environment:
-
-```bash
-python -m venv /home/jovyan/defair_venv
-```
-
-### 2. Activate the environment
-
-```bash
-source /home/jovyan/defair_venv/bin/activate
-```
-
-### 3. Install the required dependencies
-
-Install required dependencies for these example Notebooks:
-     
-```bash
-
-python -m pip install  "defair[notebooks]==0.4.3" "numpy==2.3.4" "xarray==2025.11.0"
-```
-> **Note:** some notebooks in this folder requires also the torch and cartopy packages to run. To save space in your JupyterLab server install the torch and cartopy packages only when you want to run the notebooks that import the 2 packages
->
-> ```bash
-> pip install torch cartopy
-> ```
-
-### 4. Install defair kernel
-
-```bash
-     python -m ipykernel install --user --name defair_venv --display-name "my-defair"
-```
-
-### 5. Run DEFAIR notebooks
-
-When opening a DEFAIR notebook, select the **"my-defair"** kernel from the JupyterLab kernel list.
-
-### 6. Verification
-
-To verify the installation open a new notebook selecting the **my-defair** kernel and run:
-
-```python
-import defair 
-print(defair.__version__)"
-```
-
-If the command executes successfully and prints the installed version, DEFAIR is ready to use.
-
+For most users, no additional installation is required. Depending on the environment, either select the **DEFAIR** kernel in JupyterLab or launch a server using the dedicated **DEFAIR image**.
 
 # Troubleshooting
 
@@ -188,3 +82,20 @@ If you encounter any issues:
 3. When submitting the ticket, select "Destination Earth Framework for preparing AI-Ready Data (DEFAIR)" as the involved service.
 4. The support team will assist you in diagnosing and resolving the issue.
    
+
+
+
+> 💡 **Keeping notebooks up to date**
+>
+> To ensure you are using the latest versions of the notebooks available in this repository, you may occasionally need to update your local clone.
+>
+> If you have modified notebooks locally, Git may not automatically replace them with newer versions from the repository. To reset your local copy and retrieve the latest notebook versions:
+>
+> 1. Select the file or notebook within the repository in the left file browser.
+> 2. Open **Git** from the top menu.
+> 3. Choose **Reset to Remote**.
+>
+> This action discards all local changes and makes your local files match the corresponding branch on the remote repository.
+>
+> **Warning:** Any local modifications to notebooks or other files will be permanently lost.
+>

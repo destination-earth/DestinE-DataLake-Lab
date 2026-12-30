@@ -8,7 +8,7 @@
 
 Destination Earth Data Lake Laboratory, this repository provides example notebooks and supporting documentation for accessing and processing data through the DestinE Data Lake services:
 - [Harmonised Data Access](https://github.com/destination-earth/DestinE-DataLake-Lab/tree/main/HDA) (Juypter notebooks examples on how to use HDA for *DestinE Data Portfolio* data access)
-- [STACK service](https://github.com/destination-earth/DestinE-DataLake-Lab/tree/main/STACK) (Juypter notebook examples on how to use DASK for near data processing)
+- [STACK service](https://github.com/destination-earth/DestinE-DataLake-Lab/tree/main/STACK) (Juypter notebook examples on how to use Dask for near data processing)
 - [HOOK service](https://github.com/destination-earth/DestinE-DataLake-Lab/tree/main/HOOK) (Juypter notebook examples on how to use HOOK for workflows)
 - [DEFAIR framework](https://github.com/destination-earth/DestinE-DataLake-Lab/tree/main/DEFAIR) (Juypter notebook examples on how to use DEFAIR- Destination Earth Framework for AI-Ready Data)
 
@@ -46,65 +46,13 @@ When running the notebooks in Insula, please follow the environment-specific ins
 
 ## Running the notebooks on Insula
 
-Insula provides a pre-configured Jupyter kernel named **Python (datalake-lab)** that can be used to run the notebooks in this repository.
+A subset of the notebooks in this repository is available on Insula and can be run using the pre-configured **DataLake-lab (venv)** Jupyter kernel.
 
-When opening a notebook, simply select **Python (datalake-lab)** from the available kernels.
+When opening a notebook, simply select **DataLake-lab (venv)** from the available kernels.
  
-Insula provides a pre-configured kernel named **Python (datalake-lab)**.
+Insula provides a pre-configured kernel named **DataLake-lab (venv)**.
  
-For most users, **no additional installation is required**. Simply open the notebook and select the **Python (datalake-lab)** kernel from the JupyterLab kernel list.
-
-## ⚠️ Important
-
-The predefined kernels are not yet available in DEDL STACK and Insula.
-Only follow the setup instructions below if the **Python (datalake-lab)** kernel is not available.
-
-### 1. Create a dedicated environment
-
-Open a terminal window (File-> New-> Terminal) and run the following command to create a new environment:
-
-```bash
-python -m venv /home/jovyan/datalake_venv
-```
-
-### 2. Activate the environment
-
-```bash
-source /home/jovyan/datalake_venv/bin/activate
-```
-
-### 3. Install the required dependencies
-
-Install required dependencies for these example Notebooks:
-     
-```bash
-
-python -m pip install -r /home/jovyan/datalake-lab-insula/requirements-insula.txt 
-```
-
-### 4. Install defair kernel
-
-```bash
-     python -m ipykernel install --user --name datalake_venv --display-name "my-datalake-lab"
-```
-
-### 5. Run DEFAIR notebooks
-
-When opening a DEFAIR notebook, select the **"my-datalake-lab"** kernel from the JupyterLab kernel list.
-
-
-> ⚠️ **Kernel update notice**
->
-> Users who created the `my_datalake_lab` kernel before October 2026 should recreate it by following the installation steps below.
->
-> First, remove the existing kernel:
->
-> ```bash
-> jupyter kernelspec uninstall my_datalake_lab
-> ```
->
->
-> Then follow the instructions in this section to create a new environment and install the latest version of the kernel.
+For most users, **no additional installation is required**. Simply open the notebook and select the **DataLake-lab (venv)** kernel from the JupyterLab kernel list.
 
 
 > 💡 **Keeping notebooks up to date**
@@ -113,20 +61,11 @@ When opening a DEFAIR notebook, select the **"my-datalake-lab"** kernel from the
 >
 > If you have modified notebooks locally, Git may not automatically replace them with newer versions from the repository. To reset your local copy and retrieve the latest notebook versions:
 >
-> 1. Select any file or notebook within the repository in the left file browser.
+> 1. Select the file or notebook within the repository in the left file browser.
 > 2. Open **Git** from the top menu.
 > 3. Choose **Reset to Remote**.
 >
-> This action discards all local changes and makes your local branch exactly match the corresponding branch on the remote repository.
+> This action discards all local changes and makes your local files match the corresponding branch on the remote repository.
 >
 > **Warning:** Any local modifications to notebooks or other files will be permanently lost.
 >
-
-##### Troubleshooting
-
-If the `my_datalake_lab` kernel does not appear in the notebook interface:
-
-1. Verify that the kernel was installed successfully:
-    - Confirm that my_datalake_lab appears in the output.
-    - Refresh the browser page and reopen the notebook.
-    - If necessary, recreate the kernel following the instructions above.
